@@ -2,7 +2,7 @@
 
 # Ve-Price-BCV 💱
 
-[![Live API](https://img.shields.io/badge/Live_API-bcv--price.netdan.dev-00F0FF?style=for-the-badge&logo=go&logoColor=080B14)](https://bcv-price.netdan.dev/)
+[![Live API](https://img.shields.io/badge/Live_API-api.netdan.dev%2Fbcv%2Fv1-00F0FF?style=for-the-badge&logo=go&logoColor=080B14)](https://api.netdan.dev/bcv/v1)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev)
 [![Cloud Functions](https://img.shields.io/badge/Cloud_Functions-Gen_2-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)](https://cloud.google.com/functions)
 [![Colly](https://img.shields.io/badge/Colly-v2.1.0-FF6F00?style=for-the-badge)](https://go-colly.org)
@@ -10,7 +10,7 @@
 
 **Servicio open source en Go que obtiene las tasas de cambio oficiales (`USD` y `EUR`) y la fecha valor desde el sitio web del Banco Central de Venezuela (BCV), exponiéndolas mediante una API HTTP JSON rápida con caché inteligente y archivo histórico.**
 
-[🌐 Probar API en Vivo (`bcv-price.netdan.dev`)](https://bcv-price.netdan.dev/) · [📊 Histórico Live (`/history`)](https://bcv-price.netdan.dev/history)
+[🌐 Probar API en Vivo (`api.netdan.dev/bcv/v1`)](https://api.netdan.dev/bcv/v1) · [📊 Histórico Live (`/history`)](https://api.netdan.dev/bcv/v1/history) · [📦 Gateway (`ygdra`)](https://github.com/dan-netrunner/ygdra)
 
 </div>
 
@@ -28,7 +28,7 @@
 
 ## 📡 Endpoints
 
-**Base URL en Producción:** [`https://bcv-price.netdan.dev`](https://bcv-price.netdan.dev/)
+**Base URL en Producción (vía Ygdra Gateway):** [`https://api.netdan.dev/bcv/v1`](https://api.netdan.dev/bcv/v1)
 
 | Método | Ruta | Autenticación | Descripción |
 | :--- | :--- | :--- | :--- |
@@ -39,7 +39,7 @@
 ### Ejemplo de consulta en vivo (`GET /`)
 
 ```bash
-curl -s https://bcv-price.netdan.dev/
+curl -s https://api.netdan.dev/bcv/v1
 ```
 
 ```json
@@ -53,7 +53,7 @@ curl -s https://bcv-price.netdan.dev/
 ### Ejemplo de archivado (`PUT /history`)
 
 ```bash
-curl -X PUT https://bcv-price.netdan.dev/history \
+curl -X PUT https://<tu-servicio-interno>/history \
   -H "Authorization: Bearer <TOKEN>" \
   -H "Content-Type: application/json"
 ```
