@@ -156,14 +156,44 @@ func FetchBCVData() (BCVData, error) {
 	return data, nil
 }
 
-func setSecurityHeaders(w http.ResponseWriter) {
+func allowedCORSOrigins() map[string]bool {
+	raw := strings.TrimSpace(os.Getenv("CORS_ORIGINS"))
+	if raw == "" {
+		raw = strings.Join([]string{
+			"https://daisy.netdan.dev",
+			"https://api.netdan.dev",
+			"https://soul-cloud-tech.web.app",
+			"https://soul-cloud-tech.firebaseapp.com",
+			"http://localhost:8080",
+			"http://localhost:8500",
+			"http://localhost:5173",
+		}, ",")
+	}
+	out := make(map[string]bool)
+	for _, token := range strings.Split(raw, ",") {
+		o := strings.TrimSpace(token)
+		if o != "" && o != "*" {
+			out[o] = true
+		}
+	}
+	return out
+}
+
+func setSecurityHeaders(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("X-Frame-Options", "DENY")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key")
+	w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+	w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+	w.Header().Add("Vary", "Origin")
+
+	origin := strings.TrimSpace(r.Header.Get("Origin"))
+	if origin != "" && allowedCORSOrigins()[origin] {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Forwarded-Authorization, X-API-Key, X-Request-Id")
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, cacheControl string, payload interface{}) {
@@ -178,11 +208,13 @@ func writeJSON(w http.ResponseWriter, status int, cacheControl string, payload i
 }
 
 func extractAuthToken(r *http.Request) string {
-	if auth := strings.TrimSpace(r.Header.Get("Authorization")); auth != "" {
-		if len(auth) >= 7 && strings.EqualFold(auth[:7], "Bearer ") {
-			return strings.TrimSpace(auth[7:])
+	for _, headerName := range []string{"X-Forwarded-Authorization", "Authorization"} {
+		if auth := strings.TrimSpace(r.Header.Get(headerName)); auth != "" {
+			if len(auth) >= 7 && strings.EqualFold(auth[:7], "Bearer ") {
+				return strings.TrimSpace(auth[7:])
+			}
+			return auth
 		}
-		return auth
 	}
 	return strings.TrimSpace(r.Header.Get("X-API-Key"))
 }
@@ -235,7 +267,7 @@ func validateBCVPayload(data BCVData) error {
 //   - GET  /archive|/history -> retorna el histórico guardado
 //   - PUT  /archive|/history -> guarda el valor diario en el histórico (requiere autenticación)
 func GetBCVPrice(w http.ResponseWriter, r *http.Request) {
-	setSecurityHeaders(w)
+	setSecurityHeaders(w, r)
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusNoContent)
@@ -246,11 +278,16 @@ func GetBCVPrice(w http.ResponseWriter, r *http.Request) {
 	switch path {
 	case "", "/":
 		handleLivePrice(w, r)
+	case "/health":
+		writeJSON(w, http.StatusOK, "no-store", map[string]string{
+			"status":  "ok",
+			"service": "ve-price-bcv",
+		})
 	case "/archive", "/history":
 		handleHistory(w, r)
 	default:
 		writeJSON(w, http.StatusNotFound, "no-store", map[string]string{
-			"error": "ruta no encontrada; use /, /archive o /history",
+			"error": "ruta no encontrada; use /, /health, /archive o /history",
 		})
 	}
 }
