@@ -10,7 +10,7 @@
 
 **Servicio open source en Go que obtiene las tasas de cambio oficiales (`USD` y `EUR`) y la fecha valor desde el sitio web del Banco Central de Venezuela (BCV), exponiéndolas mediante una API HTTP JSON rápida con caché inteligente y archivo histórico.**
 
-[🌐 Probar API en Vivo (`api.netdan.dev/bcv/v1`)](https://api.netdan.dev/bcv/v1) · [📊 Histórico Live (`/history`)](https://api.netdan.dev/bcv/v1/history) · [📦 Gateway (`ygdra`)](https://github.com/dan-netrunner/ygdra)
+[🌐 Probar API en Vivo (`api.netdan.dev/bcv/v1`)](https://api.netdan.dev/bcv/v1) · [📊 Histórico Live (`/history`)](https://api.netdan.dev/bcv/v1/history)
 
 </div>
 
@@ -28,7 +28,7 @@
 
 ## 📡 Endpoints
 
-**Base URL en Producción (vía Ygdra Gateway):** [`https://api.netdan.dev/bcv/v1`](https://api.netdan.dev/bcv/v1)
+**Base URL en Producción:** [`https://api.netdan.dev/bcv/v1`](https://api.netdan.dev/bcv/v1)
 
 | Método | Ruta | Autenticación | Descripción |
 | :--- | :--- | :--- | :--- |
